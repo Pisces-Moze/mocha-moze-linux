@@ -1,0 +1,9 @@
+/include/ "native-runtime.dts"
+
+/ {
+	/* A0101 3 GB hardware mod with the extra 1 GiB above 4 GiB. */
+	memory@80000000 {
+		reg = <0x00 0x80000000 0x00 0x7d000000>,
+		      <0x01 0x00000000 0x00 0x40000000>;
+	};
+};

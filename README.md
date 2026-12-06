@@ -73,6 +73,8 @@ Linux 原生的 `arch/`、`drivers/`、`include/`、`kernel/` 等目录保持完
 
 构建命令为 `JOBS=8 bash moze/tools/build.sh native-runtime ../artifacts/native-runtime`。先使用临时 U-Boot 从 UDA 载入候选，并带 `cpuidle.off=1` 验证调频与 RAM 交换；C7 core power-off 和长期待机另外验收。背光、Nouveau、无线模块必须针对同一 release 重新编译。此候选不由构建脚本替换默认引导，运行时策略见 drivers 仓库的 `runtime/`。
 
+3 GB 改装 A0101（额外 1 GiB 位于物理地址 4 GiB 以上）可单独试用 native-runtime-3gb 构建参数。该配置启用 CONFIG_ARM_LPAE、声明高位 bank，并使用独立的 -native-runtime-3gb 内核 release。临时启动时应配套使用该构建的 DTB、initramfs 和全部模块，移除限制内存的 mem= 参数。仅在确认硬件布局与设备树相同后使用。社区已实测手动启用 LPAE 的组合，本配置仍需改装机验收。
+
 2026-10-14：完整候选构建完成。开启 DFLL 的试验未取得 SSH；同内核使用 DFLL 关闭的已验收 DTB 两次进入 Debian，CPU 固定 696 MHz，32 MiB 自有页的 LZ4 zram 压缩／读回通过。CPU DVFS、电压和 idle 仍未通过，不能将对照结果当作默认配置验收。若模块存放于数据分区，加载服务必须声明挂载依赖；早期 udev 不保证该路径已经可用。
 
 2026-10-15：修正挂载／模块顺序后，开启 DFLL 的版本也进入 Debian，CPUFreq policy 已建立。但请求 204 MHz、上限 612 MHz 时，DFLL monitor 和独立 PMU 用户态周期计数均约 1.85–1.9 GHz，不能把 CCF 缓存的频率当作实际限频成功。已停止桌面／升频测试，候选不提升为默认；闭环、scaler 和 PMIC I2C/LUT 控制仍需定位。
